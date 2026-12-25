@@ -15,7 +15,9 @@ import 'package:hello_serverpod_server/src/generated/ideas/idea.dart'
     as _iuxbenx8;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'hazards/hazard_event.dart' as _i4e23qzy;
 import 'ideas/idea.dart' as _it64ixt2;
+export 'hazards/hazard_event.dart';
 export 'ideas/idea.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
@@ -31,12 +33,17 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_i4e23qzy.HazardEvent>,
           _is.getType<_it64ixt2.Idea>,
+          _is.getType<_i4e23qzy.HazardEvent?>,
           _is.getType<_it64ixt2.Idea?>,
           _is.getType<List<_iuxbenx8.Idea>>,
         ],
         modules: const [_isp.Protocol.new],
-        classNames: const ['Idea'],
+        classNames: const [
+          'HazardEvent',
+          'Idea',
+        ],
       );
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
@@ -45,6 +52,124 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'hazard_event',
+      dartName: 'HazardEvent',
+      schema: 'public',
+      module: 'hello_serverpod',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'externalId',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hazardType',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'place',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'magnitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'latitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'longitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'depthKm',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'occurredAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'source',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'url',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'hazard_event_external_id_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'externalId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'hazard_event_occurred_at_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'occurredAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'idea',
       dartName: 'Idea',
@@ -107,8 +232,14 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _i4e23qzy.HazardEvent) {
+      return _i4e23qzy.HazardEvent.fromJson(data) as T;
+    }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
+    }
+    if (t == _is.getType<_i4e23qzy.HazardEvent?>()) {
+      return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
@@ -132,6 +263,7 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i4e23qzy.HazardEvent => 'HazardEvent',
       _it64ixt2.Idea => 'Idea',
       _ => null,
     };
@@ -150,6 +282,8 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _i4e23qzy.HazardEvent():
+        return 'HazardEvent';
       case _it64ixt2.Idea():
         return 'Idea';
     }
@@ -165,6 +299,9 @@ class Protocol extends _is.DatabaseSerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'HazardEvent') {
+      return deserialize<_i4e23qzy.HazardEvent>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);
@@ -187,6 +324,8 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _i4e23qzy.HazardEvent:
+        return _i4e23qzy.HazardEvent.t;
       case _it64ixt2.Idea:
         return _it64ixt2.Idea.t;
     }

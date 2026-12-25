@@ -1,0 +1,21 @@
+class: HazardEvent
+table: hazard_event
+fields:
+  externalId: String
+  hazardType: String
+  title: String
+  place: String
+  magnitude: double
+  latitude: double
+  longitude: double
+  depthKm: double?
+  occurredAt: DateTime
+  source: String
+  url: String?
+  createdAt: DateTime, default=now
+indexes:
+  hazard_event_external_id_idx:
+    fields: externalId
+    unique: true
+  hazard_event_occurred_at_idx:
+    fields: occurredAt

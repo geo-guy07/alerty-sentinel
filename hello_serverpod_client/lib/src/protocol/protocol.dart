@@ -14,7 +14,9 @@
 import 'package:hello_serverpod_client/src/protocol/ideas/idea.dart'
     as _iygbz4re;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'hazards/hazard_event.dart' as _i4e23qzy;
 import 'ideas/idea.dart' as _it64ixt2;
+export 'hazards/hazard_event.dart';
 export 'ideas/idea.dart';
 export 'client.dart';
 
@@ -31,12 +33,17 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_i4e23qzy.HazardEvent>,
           _isc.getType<_it64ixt2.Idea>,
+          _isc.getType<_i4e23qzy.HazardEvent?>,
           _isc.getType<_it64ixt2.Idea?>,
           _isc.getType<List<_iygbz4re.Idea>>,
         ],
         modules: const [],
-        classNames: const ['Idea'],
+        classNames: const [
+          'HazardEvent',
+          'Idea',
+        ],
       );
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -63,8 +70,14 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _i4e23qzy.HazardEvent) {
+      return _i4e23qzy.HazardEvent.fromJson(data) as T;
+    }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_i4e23qzy.HazardEvent?>()) {
+      return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
@@ -78,6 +91,7 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i4e23qzy.HazardEvent => 'HazardEvent',
       _it64ixt2.Idea => 'Idea',
       _ => null,
     };
@@ -96,6 +110,8 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _i4e23qzy.HazardEvent():
+        return 'HazardEvent';
       case _it64ixt2.Idea():
         return 'Idea';
     }
@@ -107,6 +123,9 @@ class Protocol extends _isc.SerializationManager
     var dataClassName = data['className'];
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
+    }
+    if (dataClassName == 'HazardEvent') {
+      return deserialize<_i4e23qzy.HazardEvent>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);
