@@ -47,11 +47,31 @@ class HazardEndpoint extends Endpoint {
           final cutoff = DateTime.now().toUtc().subtract(
             Duration(hours: hours),
           );
-          final candidates = await HazardEvent.db.find(
+          var candidates = await HazardEvent.db.find(
             session,
             where: (t) => t.occurredAt >= cutoff,
             orderBy: (t) => t.occurredAt.desc(),
           );
+
+          // Cold-start safety net (e.g. Starter plan wake-up before first tick).
+          if (candidates.isEmpty &&
+              session.serverpod.runMode != ServerpodRunMode.test) {
+            try {
+              await HazardIngestService().ingestFromUsgs(session);
+              candidates = await HazardEvent.db.find(
+                session,
+                where: (t) => t.occurredAt >= cutoff,
+                orderBy: (t) => t.occurredAt.desc(),
+              );
+            } catch (e, stackTrace) {
+              session.log(
+                'On-demand USGS seed failed during getNearbyEvents.',
+                level: LogLevel.warning,
+                exception: e,
+                stackTrace: stackTrace,
+              );
+            }
+          }
 
           final nearby = candidates
               .where(

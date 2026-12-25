@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
@@ -61,10 +63,11 @@ class HazardIngestService {
       await session.caches.local.invalidateGroup(nearbyCacheGroup);
     }
 
-    session.log(
-      'USGS ingestion complete: '
-      'fetched=${fetched.length}, inserted=${inserted.length}, skipped=$skipped',
-    );
+    final message =
+        'USGS ingestion complete: '
+        'fetched=${fetched.length}, inserted=${inserted.length}, skipped=$skipped';
+    session.log(message);
+    stdout.writeln('[Alerty] $message');
 
     return IngestSummary(
       fetchedCount: fetched.length,

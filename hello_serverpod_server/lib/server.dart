@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
@@ -5,6 +6,7 @@ import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
 import 'src/hazards/hazard_ingest_future_call.dart';
+import 'src/hazards/hazard_ingest_service.dart';
 import 'src/middleware/rate_limit_middleware.dart';
 import 'src/web/routes/app_config_route.dart';
 
@@ -86,18 +88,50 @@ void run(List<String> args) async {
   await pod.start();
 
   // Schedule recurring USGS ingestion on server startup (skips maintenance/test).
-  if (pod.config.futureCall.enabled &&
-      pod.config.futureCallExecutionEnabled &&
-      pod.runMode != ServerpodRunMode.test &&
+  if (pod.runMode != ServerpodRunMode.test &&
       pod.config.role.name != 'maintenance') {
-    await pod.futureCalls.cancel(HazardIngestFutureCall.jobIdentifier);
-    await pod.futureCalls
-        .callRecurring(identifier: HazardIngestFutureCall.jobIdentifier)
-        .every(
-          HazardIngestFutureCall.ingestInterval,
-          start: DateTime.now().toUtc(),
-        )
-        .hazardIngest
-        .ingest();
+    if (pod.config.futureCall.enabled &&
+        pod.config.futureCallExecutionEnabled) {
+      stdout.writeln(
+        '[Alerty] Scheduling recurring FutureCall '
+        '(${HazardIngestFutureCall.jobIdentifier}) every '
+        '${HazardIngestFutureCall.ingestInterval.inMinutes}m.',
+      );
+      await pod.futureCalls.cancel(HazardIngestFutureCall.jobIdentifier);
+      await pod.futureCalls
+          .callRecurring(identifier: HazardIngestFutureCall.jobIdentifier)
+          .every(
+            HazardIngestFutureCall.ingestInterval,
+            start: DateTime.now().toUtc(),
+          )
+          .hazardIngest
+          .ingest();
+    } else {
+      // Serverpod Cloud Starter disables FutureCall execution when scaling to zero;
+      // run an in-process timer fallback so ingestion still runs automatically.
+      stdout.writeln(
+        '[Alerty] futureCallExecutionEnabled=false; starting in-process '
+        'USGS ingestion every ${HazardIngestFutureCall.ingestInterval.inMinutes}m.',
+      );
+      unawaited(_runFallbackIngest(pod));
+      final timer = Timer.periodic(
+        HazardIngestFutureCall.ingestInterval,
+        (_) => unawaited(_runFallbackIngest(pod)),
+      );
+      pod.experimental.shutdownTasks.addTask(
+        'usgs-fallback-timer',
+        () async => timer.cancel(),
+      );
+    }
+  }
+}
+
+Future<void> _runFallbackIngest(Serverpod pod) async {
+  try {
+    await pod.withSession((session) async {
+      await HazardIngestService().ingestFromUsgs(session);
+    });
+  } catch (e, stackTrace) {
+    stderr.writeln('[Alerty] Fallback USGS ingestion failed: $e\n$stackTrace');
   }
 }
