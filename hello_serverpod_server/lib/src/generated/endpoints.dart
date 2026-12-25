@@ -10,8 +10,12 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_server/src/generated/future_calls.dart'
+    as _i14fmroj;
 import 'package:serverpod/serverpod.dart' as _is;
+import '../hazards/hazard_endpoint.dart' as _i1pzvnzl;
 import '../ideas/idea_endpoint.dart' as _i4cjlrah;
+export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -22,6 +26,12 @@ class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
+      'hazard': _i1pzvnzl.HazardEndpoint()
+        ..initialize(
+          server,
+          'hazard',
+          null,
+        ),
       'idea': _i4cjlrah.IdeaEndpoint()
         ..initialize(
           server,
@@ -29,6 +39,49 @@ class Endpoints extends _is.EndpointDispatch {
           null,
         ),
     };
+    connectors['hazard'] = _is.EndpointConnector(
+      name: 'hazard',
+      endpoint: endpoints['hazard']!,
+      methodConnectors: {
+        'getNearbyEvents': _is.MethodConnector(
+          name: 'getNearbyEvents',
+          params: {
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'radiusKm': _is.ParameterDescription(
+              name: 'radiusKm',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'hours': _is.ParameterDescription(
+              name: 'hours',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hazard'] as _i1pzvnzl.HazardEndpoint)
+                  .getNearbyEvents(
+                    session,
+                    params['lat'],
+                    params['lng'],
+                    params['radiusKm'],
+                    params['hours'],
+                  ),
+        ),
+      },
+    );
     connectors['idea'] = _is.EndpointConnector(
       name: 'idea',
       endpoint: endpoints['idea']!,
@@ -79,5 +132,10 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+  }
+
+  @override
+  _is.FutureCallDispatch? get futureCalls {
+    return _i14fmroj.FutureCalls();
   }
 }

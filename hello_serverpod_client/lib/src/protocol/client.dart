@@ -11,11 +11,43 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'package:hello_serverpod_client/src/protocol/hazards/hazard_event.dart'
+    as _irj3dqbj;
 import 'package:hello_serverpod_client/src/protocol/ideas/idea.dart'
     as _iygbz4re;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
+
+/// Public endpoint for querying nearby hazard events and risk scores.
+/// {@category Endpoint}
+class EndpointHazard extends _isc.EndpointRef {
+  EndpointHazard(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'hazard';
+
+  /// Returns recent hazard events within [radiusKm] of ([lat], [lng])
+  /// from the last [hours] hours, sorted newest first.
+  ///
+  /// Results are cached briefly in [Session.caches.local] keyed by rounded
+  /// coordinates, radius, and lookback window.
+  _ida.Future<List<_irj3dqbj.HazardEvent>> getNearbyEvents(
+    double lat,
+    double lng,
+    double radiusKm,
+    int hours,
+  ) => caller.callServerEndpoint<List<_irj3dqbj.HazardEvent>>(
+    'hazard',
+    'getNearbyEvents',
+    {
+      'lat': lat,
+      'lng': lng,
+      'radiusKm': radiusKm,
+      'hours': hours,
+    },
+  );
+}
 
 /// A small database-backed API for collecting and discovering project ideas.
 /// {@category Endpoint}
@@ -83,10 +115,15 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        );
 
+  late final EndpointHazard hazard = EndpointHazard(this);
+
   late final EndpointIdea idea = EndpointIdea(this);
 
   @override
-  Map<String, _isc.EndpointRef> get endpointRefLookup => {'idea': idea};
+  Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'hazard': hazard,
+    'idea': idea,
+  };
 
   @override
   Map<String, _isc.ModuleEndpointCaller> get moduleLookup => {};

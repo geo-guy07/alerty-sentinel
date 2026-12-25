@@ -1,0 +1,4 @@
+class: NearbyHazardsCache
+serverOnly: true
+fields:
+  events: List<HazardEvent>

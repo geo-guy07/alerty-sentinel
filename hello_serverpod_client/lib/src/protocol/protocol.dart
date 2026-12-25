@@ -11,6 +11,8 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_client/src/protocol/hazards/hazard_event.dart'
+    as _irj3dqbj;
 import 'package:hello_serverpod_client/src/protocol/ideas/idea.dart'
     as _iygbz4re;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
@@ -37,6 +39,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_it64ixt2.Idea>,
           _isc.getType<_i4e23qzy.HazardEvent?>,
           _isc.getType<_it64ixt2.Idea?>,
+          _isc.getType<List<_irj3dqbj.HazardEvent>>,
           _isc.getType<List<_iygbz4re.Idea>>,
         ],
         modules: const [],
@@ -81,6 +84,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
+    }
+    if (t == List<_irj3dqbj.HazardEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_irj3dqbj.HazardEvent>(e))
+              .toList()
+          as T;
     }
     if (t == List<_iygbz4re.Idea>) {
       return (data as List).map((e) => deserialize<_iygbz4re.Idea>(e)).toList()

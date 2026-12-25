@@ -11,13 +11,17 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_server/src/generated/hazards/hazard_event.dart'
+    as _i2qbhdlv;
 import 'package:hello_serverpod_server/src/generated/ideas/idea.dart'
     as _iuxbenx8;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'hazards/hazard_event.dart' as _i4e23qzy;
+import 'hazards/nearby_hazards_cache.dart' as _idb2v5zv;
 import 'ideas/idea.dart' as _it64ixt2;
 export 'hazards/hazard_event.dart';
+export 'hazards/nearby_hazards_cache.dart';
 export 'ideas/idea.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
@@ -34,14 +38,19 @@ class Protocol extends _is.DatabaseSerializationManager
         this,
         types: const [
           _is.getType<_i4e23qzy.HazardEvent>,
+          _is.getType<_idb2v5zv.NearbyHazardsCache>,
           _is.getType<_it64ixt2.Idea>,
           _is.getType<_i4e23qzy.HazardEvent?>,
+          _is.getType<_idb2v5zv.NearbyHazardsCache?>,
           _is.getType<_it64ixt2.Idea?>,
+          _is.getType<List<_i4e23qzy.HazardEvent>>,
+          _is.getType<List<_i2qbhdlv.HazardEvent>>,
           _is.getType<List<_iuxbenx8.Idea>>,
         ],
         modules: const [_isp.Protocol.new],
         classNames: const [
           'HazardEvent',
+          'NearbyHazardsCache',
           'Idea',
         ],
       );
@@ -235,14 +244,33 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i4e23qzy.HazardEvent) {
       return _i4e23qzy.HazardEvent.fromJson(data) as T;
     }
+    if (t == _idb2v5zv.NearbyHazardsCache) {
+      return _idb2v5zv.NearbyHazardsCache.fromJson(data) as T;
+    }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
     }
     if (t == _is.getType<_i4e23qzy.HazardEvent?>()) {
       return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_idb2v5zv.NearbyHazardsCache?>()) {
+      return (data != null ? _idb2v5zv.NearbyHazardsCache.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
+    }
+    if (t == List<_i4e23qzy.HazardEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_i4e23qzy.HazardEvent>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i2qbhdlv.HazardEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_i2qbhdlv.HazardEvent>(e))
+              .toList()
+          as T;
     }
     if (t == List<_iuxbenx8.Idea>) {
       return (data as List).map((e) => deserialize<_iuxbenx8.Idea>(e)).toList()
@@ -264,6 +292,7 @@ class Protocol extends _is.DatabaseSerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _i4e23qzy.HazardEvent => 'HazardEvent',
+      _idb2v5zv.NearbyHazardsCache => 'NearbyHazardsCache',
       _it64ixt2.Idea => 'Idea',
       _ => null,
     };
@@ -284,6 +313,8 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (data) {
       case _i4e23qzy.HazardEvent():
         return 'HazardEvent';
+      case _idb2v5zv.NearbyHazardsCache():
+        return 'NearbyHazardsCache';
       case _it64ixt2.Idea():
         return 'Idea';
     }
@@ -302,6 +333,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'HazardEvent') {
       return deserialize<_i4e23qzy.HazardEvent>(data['data']);
+    }
+    if (dataClassName == 'NearbyHazardsCache') {
+      return deserialize<_idb2v5zv.NearbyHazardsCache>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);

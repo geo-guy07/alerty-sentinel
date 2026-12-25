@@ -4,6 +4,8 @@ import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
+import 'src/hazards/hazard_ingest_future_call.dart';
+import 'src/middleware/rate_limit_middleware.dart';
 import 'src/web/routes/app_config_route.dart';
 
 /// The starting point of the Serverpod server.
@@ -11,6 +13,9 @@ void run(List<String> args) async {
   // Initialize Serverpod. The generated Serverpod class is already connected
   // with your project's generated code.
   final pod = Serverpod(args);
+
+  // Protect public hazard endpoints from abusive bursts.
+  pod.server.addMiddleware(RateLimitMiddleware().call);
 
   // Serve all files in the web/static relative directory under /web.
   // These are used by the default web page.
@@ -79,4 +84,20 @@ void run(List<String> args) async {
 
   // Start the server.
   await pod.start();
+
+  // Schedule recurring USGS ingestion on server startup (skips maintenance/test).
+  if (pod.config.futureCall.enabled &&
+      pod.config.futureCallExecutionEnabled &&
+      pod.runMode != ServerpodRunMode.test &&
+      pod.config.role.name != 'maintenance') {
+    await pod.futureCalls.cancel(HazardIngestFutureCall.jobIdentifier);
+    await pod.futureCalls
+        .callRecurring(identifier: HazardIngestFutureCall.jobIdentifier)
+        .every(
+          HazardIngestFutureCall.ingestInterval,
+          start: DateTime.now().toUtc(),
+        )
+        .hazardIngest
+        .ingest();
+  }
 }
