@@ -1,0 +1,6 @@
+class: WeatherSnapshot
+serverOnly: true
+fields:
+  temperatureC: double
+  apparentTemperatureC: double
+  fetchedAt: DateTime

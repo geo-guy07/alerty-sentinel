@@ -23,6 +23,7 @@ userProfile:
   - get:
 hazard:
   - getNearbyEvents:
+  - getRiskScore:
 idea:
   - create:
   - list:

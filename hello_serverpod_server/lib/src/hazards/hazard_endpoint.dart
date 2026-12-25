@@ -3,10 +3,13 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import 'geo_math.dart';
 import 'hazard_ingest_service.dart';
+import 'open_meteo_service.dart';
+import 'risk_calculator.dart';
 
 /// Public endpoint for querying nearby hazard events and risk scores.
 class HazardEndpoint extends Endpoint {
   static const _cacheLifetime = Duration(minutes: 5);
+  static const _weatherAndRiskCacheLifetime = Duration(minutes: 10);
 
   /// Returns recent hazard events within [radiusKm] of ([lat], [lng])
   /// from the last [hours] hours, sorted newest first.
@@ -89,5 +92,72 @@ class HazardEndpoint extends Endpoint {
     );
 
     return cached?.events ?? const <HazardEvent>[];
+  }
+
+  /// Computes a 0-100 hyperlocal [RiskResult] combining recent nearby
+  /// earthquakes and cached Open-Meteo heat conditions.
+  Future<RiskResult> getRiskScore(
+    Session session,
+    double lat,
+    double lng,
+  ) async {
+    validateCoordinates(lat, lng);
+
+    final coordKey = '${roundCoordKey(lat)}:${roundCoordKey(lng)}';
+    final riskCacheKey = 'risk:$coordKey';
+
+    final cachedRisk = await session.caches.local.get<RiskResult>(
+      riskCacheKey,
+      CacheMissHandler(
+        () async {
+          final events = await getNearbyEvents(
+            session,
+            lat,
+            lng,
+            RiskCalculator.defaultRadiusKm,
+            RiskCalculator.defaultLookbackHours,
+          );
+
+          final weather = await _getCachedWeather(session, lat, lng, coordKey);
+          return RiskCalculator.calculate(
+            lat: lat,
+            lng: lng,
+            events: events,
+            weather: weather,
+          );
+        },
+        lifetime: _weatherAndRiskCacheLifetime,
+        group: HazardIngestService.nearbyCacheGroup,
+      ),
+    );
+
+    return cachedRisk ??
+        RiskCalculator.calculate(lat: lat, lng: lng, events: const []);
+  }
+
+  Future<WeatherSnapshot?> _getCachedWeather(
+    Session session,
+    double lat,
+    double lng,
+    String coordKey,
+  ) async {
+    final weatherKey = 'weather:$coordKey';
+    try {
+      return await session.caches.local.get<WeatherSnapshot>(
+        weatherKey,
+        CacheMissHandler(
+          () async => OpenMeteoService().fetchCurrentWeather(lat, lng),
+          lifetime: _weatherAndRiskCacheLifetime,
+        ),
+      );
+    } catch (e, stackTrace) {
+      session.log(
+        'Open-Meteo weather fetch failed for $coordKey; scoring earthquakes only.',
+        level: LogLevel.warning,
+        exception: e,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
   }
 }

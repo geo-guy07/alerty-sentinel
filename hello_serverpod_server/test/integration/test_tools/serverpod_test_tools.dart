@@ -20,6 +20,8 @@ import 'package:hello_serverpod_server/src/generated/future_calls.dart'
     as _i14fmroj;
 import 'package:hello_serverpod_server/src/generated/hazards/hazard_event.dart'
     as _i2qbhdlv;
+import 'package:hello_serverpod_server/src/generated/hazards/risk_result.dart'
+    as _ig80iqwb;
 import 'package:hello_serverpod_server/src/generated/ideas/idea.dart'
     as _iuxbenx8;
 import 'package:hello_serverpod_server/src/generated/subscriptions/subscription.dart'
@@ -904,6 +906,41 @@ class _HazardEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<List<_i2qbhdlv.HazardEvent>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ig80iqwb.RiskResult> getRiskScore(
+    _ist.TestSessionBuilder sessionBuilder,
+    double lat,
+    double lng,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'hazard',
+            method: 'getRiskScore',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'hazard',
+          methodName: 'getRiskScore',
+          parameters: _ist.testObjectToJson({
+            'lat': lat,
+            'lng': lng,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ig80iqwb.RiskResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

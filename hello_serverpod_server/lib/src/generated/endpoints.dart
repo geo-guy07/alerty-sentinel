@@ -526,6 +526,31 @@ class Endpoints extends _is.EndpointDispatch {
                     params['hours'],
                   ),
         ),
+        'getRiskScore': _is.MethodConnector(
+          name: 'getRiskScore',
+          params: {
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hazard'] as _i1pzvnzl.HazardEndpoint)
+                  .getRiskScore(
+                    session,
+                    params['lat'],
+                    params['lng'],
+                  ),
+        ),
       },
     );
     connectors['idea'] = _is.EndpointConnector(

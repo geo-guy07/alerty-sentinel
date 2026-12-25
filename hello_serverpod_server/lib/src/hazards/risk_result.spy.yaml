@@ -1,0 +1,12 @@
+class: RiskResult
+fields:
+  score: int
+  level: String
+  advice: String
+  earthquakeScore: int
+  heatScore: int
+  nearbyEventCount: int
+  maxMagnitude: double?
+  temperatureC: double?
+  apparentTemperatureC: double?
+  computedAt: DateTime

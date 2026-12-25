@@ -16,6 +16,8 @@ import 'package:hello_serverpod_client/src/protocol/alerts/alert.dart'
     as _i9ni29zb;
 import 'package:hello_serverpod_client/src/protocol/hazards/hazard_event.dart'
     as _irj3dqbj;
+import 'package:hello_serverpod_client/src/protocol/hazards/risk_result.dart'
+    as _i7r0b1mn;
 import 'package:hello_serverpod_client/src/protocol/ideas/idea.dart'
     as _iygbz4re;
 import 'package:hello_serverpod_client/src/protocol/subscriptions/subscription.dart'
@@ -400,6 +402,20 @@ class EndpointHazard extends _isc.EndpointRef {
       'lng': lng,
       'radiusKm': radiusKm,
       'hours': hours,
+    },
+  );
+
+  /// Computes a 0-100 hyperlocal [RiskResult] combining recent nearby
+  /// earthquakes and cached Open-Meteo heat conditions.
+  _ida.Future<_i7r0b1mn.RiskResult> getRiskScore(
+    double lat,
+    double lng,
+  ) => caller.callServerEndpoint<_i7r0b1mn.RiskResult>(
+    'hazard',
+    'getRiskScore',
+    {
+      'lat': lat,
+      'lng': lng,
     },
   );
 }

@@ -26,11 +26,15 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import 'alerts/alert.dart' as _idr76sms;
 import 'hazards/hazard_event.dart' as _i4e23qzy;
 import 'hazards/nearby_hazards_cache.dart' as _idb2v5zv;
+import 'hazards/risk_result.dart' as _ihp0eiy5;
+import 'hazards/weather_snapshot.dart' as _ikmkmhzx;
 import 'ideas/idea.dart' as _it64ixt2;
 import 'subscriptions/subscription.dart' as _imbfo1ol;
 export 'alerts/alert.dart';
 export 'hazards/hazard_event.dart';
 export 'hazards/nearby_hazards_cache.dart';
+export 'hazards/risk_result.dart';
+export 'hazards/weather_snapshot.dart';
 export 'ideas/idea.dart';
 export 'subscriptions/subscription.dart';
 
@@ -50,11 +54,15 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_idr76sms.Alert>,
           _is.getType<_i4e23qzy.HazardEvent>,
           _is.getType<_idb2v5zv.NearbyHazardsCache>,
+          _is.getType<_ihp0eiy5.RiskResult>,
+          _is.getType<_ikmkmhzx.WeatherSnapshot>,
           _is.getType<_it64ixt2.Idea>,
           _is.getType<_imbfo1ol.Subscription>,
           _is.getType<_idr76sms.Alert?>,
           _is.getType<_i4e23qzy.HazardEvent?>,
           _is.getType<_idb2v5zv.NearbyHazardsCache?>,
+          _is.getType<_ihp0eiy5.RiskResult?>,
+          _is.getType<_ikmkmhzx.WeatherSnapshot?>,
           _is.getType<_it64ixt2.Idea?>,
           _is.getType<_imbfo1ol.Subscription?>,
           _is.getType<List<_i4e23qzy.HazardEvent>>,
@@ -71,6 +79,8 @@ class Protocol extends _is.DatabaseSerializationManager
           'Alert',
           'HazardEvent',
           'NearbyHazardsCache',
+          'RiskResult',
+          'WeatherSnapshot',
           'Idea',
           'Subscription',
         ],
@@ -492,6 +502,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _idb2v5zv.NearbyHazardsCache) {
       return _idb2v5zv.NearbyHazardsCache.fromJson(data) as T;
     }
+    if (t == _ihp0eiy5.RiskResult) {
+      return _ihp0eiy5.RiskResult.fromJson(data) as T;
+    }
+    if (t == _ikmkmhzx.WeatherSnapshot) {
+      return _ikmkmhzx.WeatherSnapshot.fromJson(data) as T;
+    }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
     }
@@ -506,6 +522,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_idb2v5zv.NearbyHazardsCache?>()) {
       return (data != null ? _idb2v5zv.NearbyHazardsCache.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_ihp0eiy5.RiskResult?>()) {
+      return (data != null ? _ihp0eiy5.RiskResult.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikmkmhzx.WeatherSnapshot?>()) {
+      return (data != null ? _ikmkmhzx.WeatherSnapshot.fromJson(data) : null)
           as T;
     }
     if (t == _is.getType<_it64ixt2.Idea?>()) {
@@ -552,6 +575,8 @@ class Protocol extends _is.DatabaseSerializationManager
       _idr76sms.Alert => 'Alert',
       _i4e23qzy.HazardEvent => 'HazardEvent',
       _idb2v5zv.NearbyHazardsCache => 'NearbyHazardsCache',
+      _ihp0eiy5.RiskResult => 'RiskResult',
+      _ikmkmhzx.WeatherSnapshot => 'WeatherSnapshot',
       _it64ixt2.Idea => 'Idea',
       _imbfo1ol.Subscription => 'Subscription',
       _ => null,
@@ -577,6 +602,10 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'HazardEvent';
       case _idb2v5zv.NearbyHazardsCache():
         return 'NearbyHazardsCache';
+      case _ihp0eiy5.RiskResult():
+        return 'RiskResult';
+      case _ikmkmhzx.WeatherSnapshot():
+        return 'WeatherSnapshot';
       case _it64ixt2.Idea():
         return 'Idea';
       case _imbfo1ol.Subscription():
@@ -615,6 +644,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'NearbyHazardsCache') {
       return deserialize<_idb2v5zv.NearbyHazardsCache>(data['data']);
+    }
+    if (dataClassName == 'RiskResult') {
+      return deserialize<_ihp0eiy5.RiskResult>(data['data']);
+    }
+    if (dataClassName == 'WeatherSnapshot') {
+      return deserialize<_ikmkmhzx.WeatherSnapshot>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);

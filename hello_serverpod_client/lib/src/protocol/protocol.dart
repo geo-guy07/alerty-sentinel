@@ -24,10 +24,12 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'alerts/alert.dart' as _idr76sms;
 import 'hazards/hazard_event.dart' as _i4e23qzy;
+import 'hazards/risk_result.dart' as _ihp0eiy5;
 import 'ideas/idea.dart' as _it64ixt2;
 import 'subscriptions/subscription.dart' as _imbfo1ol;
 export 'alerts/alert.dart';
 export 'hazards/hazard_event.dart';
+export 'hazards/risk_result.dart';
 export 'ideas/idea.dart';
 export 'subscriptions/subscription.dart';
 export 'client.dart';
@@ -47,10 +49,12 @@ class Protocol extends _isc.SerializationManager
         types: const [
           _isc.getType<_idr76sms.Alert>,
           _isc.getType<_i4e23qzy.HazardEvent>,
+          _isc.getType<_ihp0eiy5.RiskResult>,
           _isc.getType<_it64ixt2.Idea>,
           _isc.getType<_imbfo1ol.Subscription>,
           _isc.getType<_idr76sms.Alert?>,
           _isc.getType<_i4e23qzy.HazardEvent?>,
+          _isc.getType<_ihp0eiy5.RiskResult?>,
           _isc.getType<_it64ixt2.Idea?>,
           _isc.getType<_imbfo1ol.Subscription?>,
           _isc.getType<List<_i9ni29zb.Alert>>,
@@ -64,6 +68,7 @@ class Protocol extends _isc.SerializationManager
         classNames: const [
           'Alert',
           'HazardEvent',
+          'RiskResult',
           'Idea',
           'Subscription',
         ],
@@ -99,6 +104,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _i4e23qzy.HazardEvent) {
       return _i4e23qzy.HazardEvent.fromJson(data) as T;
     }
+    if (t == _ihp0eiy5.RiskResult) {
+      return _ihp0eiy5.RiskResult.fromJson(data) as T;
+    }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
     }
@@ -110,6 +118,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_i4e23qzy.HazardEvent?>()) {
       return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ihp0eiy5.RiskResult?>()) {
+      return (data != null ? _ihp0eiy5.RiskResult.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
@@ -148,6 +159,7 @@ class Protocol extends _isc.SerializationManager
     return switch (type) {
       _idr76sms.Alert => 'Alert',
       _i4e23qzy.HazardEvent => 'HazardEvent',
+      _ihp0eiy5.RiskResult => 'RiskResult',
       _it64ixt2.Idea => 'Idea',
       _imbfo1ol.Subscription => 'Subscription',
       _ => null,
@@ -171,6 +183,8 @@ class Protocol extends _isc.SerializationManager
         return 'Alert';
       case _i4e23qzy.HazardEvent():
         return 'HazardEvent';
+      case _ihp0eiy5.RiskResult():
+        return 'RiskResult';
       case _it64ixt2.Idea():
         return 'Idea';
       case _imbfo1ol.Subscription():
@@ -202,6 +216,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'HazardEvent') {
       return deserialize<_i4e23qzy.HazardEvent>(data['data']);
+    }
+    if (dataClassName == 'RiskResult') {
+      return deserialize<_ihp0eiy5.RiskResult>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);
