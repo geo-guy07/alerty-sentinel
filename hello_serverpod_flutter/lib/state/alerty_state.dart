@@ -7,6 +7,25 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../client.dart';
 
+/// Map tile / label language options (CartoDB English global labels or OSM local).
+enum MapTileStyle {
+  darkEnglish('Dark (EN)', 'English labels • Dark telemetry'),
+  lightEnglish('Light (EN)', 'English labels • Daylight'),
+  localOsm('Local (OSM)', 'Local script • Street detail');
+
+  const MapTileStyle(this.shortLabel, this.description);
+  final String shortLabel;
+  final String description;
+
+  String get urlTemplate => switch (this) {
+    MapTileStyle.darkEnglish =>
+      'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+    MapTileStyle.lightEnglish =>
+      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+    MapTileStyle.localOsm => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  };
+}
+
 /// Application state backed exclusively by the generated Serverpod [client].
 class AlertyState extends ChangeNotifier {
   AlertyState() {
@@ -20,6 +39,7 @@ class AlertyState extends ChangeNotifier {
   double radiusKm = 250.0;
   double minMagnitude = 2.5;
   int lookbackHours = 48;
+  MapTileStyle mapTileStyle = MapTileStyle.darkEnglish;
 
   bool isLoadingDashboard = false;
   bool isSavingSubscription = false;
@@ -294,6 +314,12 @@ class AlertyState extends ChangeNotifier {
 
   void dismissLiveBanner() {
     liveBannerAlert = null;
+    notifyListeners();
+  }
+
+  void setMapTileStyle(MapTileStyle style) {
+    if (mapTileStyle == style) return;
+    mapTileStyle = style;
     notifyListeners();
   }
 

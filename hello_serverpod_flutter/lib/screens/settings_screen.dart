@@ -200,6 +200,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Map Language & Style',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final style in MapTileStyle.values)
+                          ChoiceChip(
+                            label: Text(
+                              '${style.shortLabel} — ${style.description}',
+                            ),
+                            selected: state.mapTileStyle == style,
+                            onSelected: (_) => state.setMapTileStyle(style),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 18),
                     Text(
                       'Alert Radius: ${_radiusKm.round()} km',

@@ -156,6 +156,34 @@ class _AdminScreenState extends State<AdminScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ActionChip(
+                          label: const Text('Moderate (M4.2)'),
+                          onPressed: () => setState(() {
+                            _magnitude = 4.2;
+                            _placeController.text = 'Regional Tremor Demo';
+                          }),
+                        ),
+                        ActionChip(
+                          label: const Text('Strong (M5.8)'),
+                          onPressed: () => setState(() {
+                            _magnitude = 5.8;
+                            _placeController.text = 'Demo Fault Zone';
+                          }),
+                        ),
+                        ActionChip(
+                          label: const Text('Major (M7.1)'),
+                          onPressed: () => setState(() {
+                            _magnitude = 7.1;
+                            _placeController.text = 'Major Rupture Demo';
+                          }),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     Text(
                       'Simulated Magnitude: M ${_magnitude.toStringAsFixed(1)}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
