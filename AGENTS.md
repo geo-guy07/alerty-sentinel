@@ -1,6 +1,19 @@
-# Flutter & Serverpod project
+# Flutter & Serverpod project — Alerty
 
-This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
+This project is **Alerty** ("Hazard alerts, near you."), a Flutter Web & mobile hyperlocal hazard alert app backed by a Serverpod 4.2.0 backend and PostgreSQL, deployed on Serverpod Cloud (`alerty-sentinel`).
+
+## Architecture Overview
+- **Backend (`hello_serverpod_server`)**:
+  - `HazardEvent`, `Subscription`, and `Alert` PostgreSQL models + `RiskResult`, `NearbyHazardsCache`, `WeatherSnapshot` DTOs.
+  - `HazardIngestFutureCall` (and Starter-plan in-process timer fallback in `lib/server.dart`) fetching USGS GeoJSON earthquakes and triggering `AlertPipelineService`.
+  - `HazardEndpoint` (`getNearbyEvents`, `getRiskScore` with Open-Meteo caching & `RateLimitMiddleware`), `SubscriptionEndpoint`, `AlertEndpoint` (with `watchAlerts` WebSocket stream via `session.messages`), and `AdminEndpoint` (`simulateEarthquake`, `Scope.admin`).
+  - `EmailIdpEndpoint`, `JwtRefreshEndpoint`, `UserProfileEndpoint` + `AuthBootstrap` demo account seeding.
+- **Frontend (`hello_serverpod_flutter`)**:
+  - Uses generated `hello_serverpod_client` + `FlutterAuthSessionManager` + `Provider` (`AlertyState`).
+  - Bundled into `hello_serverpod_server/web/app` via `flutter build web --base-href /`.
+  - Note: Keep `hello_serverpod_flutter` excluded from root `pubspec.yaml` (and run `dart pub get`) before every `scloud deploy`.
+
+## Serverpod Runner & MCP Workflow
 
 The server and Flutter app run under the Serverpod runner, a background process per server package. The user attaches to it with `serverpod start`. There is no need to check if the server is running: make the changes and call the `serverpod` MCP tools as needed. If the server is not running, an informative error message will be received from the MCP server. Then call `tail_runner_logs` to learn whether it is still starting or why it stopped. If nothing is running, start it with `serverpod runner start` in `hello_serverpod_server`, which returns once the server is up and leaves it running for the user to attach to. If it fails, fix the cause it reports (a build error, a port held by another process, Docker) instead of retrying; only a `serverpod runner start` your shell killed on a timeout is run again, since the runner keeps starting. Flutter apps declared with `auto_launch` launch once the user attaches; launch any app before that with the MCP tool `spawn_flutter_app`. Leave the runner running, and run `serverpod runner stop` only when asked.
 
@@ -12,7 +25,7 @@ ALWAYS use the MCP server instead of the command line for the tasks below. The `
 
 - `tail_server_logs` to read logs from the server.
 - `tail_runner_logs` to read the output of the runner itself (code generation, compilation, Docker, raw server output). The only tool that also works while the server is starting or after it stopped.
-- `tail_flutter_logs` to read the raw stdout/stderr of the Flutter app.
+- `tail_flutter_logs` to read the raw stdout/stderr from the Flutter app.
 - `hot_reload` / `hot_restart` to reload or restart the server and the Flutter app. ALWAYS call `hot_restart` after doing changes in the Flutter app that may not work with normal hot reload (which is automatically applied).
 - `spawn_flutter_app` to start a Flutter app declared under `serverpod: flutter_apps:` in the server `pubspec.yaml`.
 - `get_flutter_app_dtd` (Dart tooling daemon) for connecting to the app through the `dart` MCP.
@@ -38,5 +51,3 @@ If the user asks you to test the app:
 3. Use `flutter_driver` (`dart` MCP) to navigate through the app
 
 The app is launched from `hello_serverpod_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
-
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about the MCP server and the checklist. Remove this paragraph.
