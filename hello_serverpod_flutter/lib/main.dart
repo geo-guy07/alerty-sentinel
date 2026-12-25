@@ -1,51 +1,44 @@
-// Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'client.dart';
-import 'screens/greetings_screen.dart';
+import 'screens/app_shell.dart';
+import 'screens/auth_screen.dart';
+import 'state/alerty_state.dart';
+import 'theme/alerty_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeClient();
-  runApp(const MyApp());
+  runApp(const AlertyApp());
 }
 
-/// Builds a theme for the given [brightness].
-ThemeData _buildTheme(Brightness brightness) {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blue,
-      brightness: brightness,
-    ),
-  );
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class AlertyApp extends StatelessWidget {
+  const AlertyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Serverpod Demo',
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      home: const MyHomePage(title: 'Serverpod Example'),
+    return ChangeNotifierProvider(
+      create: (_) => AlertyState(),
+      child: MaterialApp(
+        title: 'Alerty — Hazard alerts, near you',
+        debugShowCheckedModeBanner: false,
+        theme: AlertyTheme.darkTheme(),
+        home: const _AuthGate(),
+      ),
     );
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const GreetingsScreen(),
+    final isAuthenticated = context.select<AlertyState, bool>(
+      (s) => s.isAuthenticated,
     );
+    return isAuthenticated ? const AppShell() : const AuthScreen();
   }
 }
