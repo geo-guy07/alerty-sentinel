@@ -11,18 +11,28 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_server/src/generated/alerts/alert.dart'
+    as _iazafb8z;
 import 'package:hello_serverpod_server/src/generated/hazards/hazard_event.dart'
     as _i2qbhdlv;
 import 'package:hello_serverpod_server/src/generated/ideas/idea.dart'
     as _iuxbenx8;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
+    as _iacs;
+import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
+    as _iais;
+import 'alerts/alert.dart' as _idr76sms;
 import 'hazards/hazard_event.dart' as _i4e23qzy;
 import 'hazards/nearby_hazards_cache.dart' as _idb2v5zv;
 import 'ideas/idea.dart' as _it64ixt2;
+import 'subscriptions/subscription.dart' as _imbfo1ol;
+export 'alerts/alert.dart';
 export 'hazards/hazard_event.dart';
 export 'hazards/nearby_hazards_cache.dart';
 export 'ideas/idea.dart';
+export 'subscriptions/subscription.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -30,37 +40,180 @@ class Protocol extends _is.DatabaseSerializationManager
 
   factory Protocol() => _instance;
 
-  static final Protocol _instance = Protocol._();
+  static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   @override
   _is.ProtocolDeserialization get deserializationMetadata =>
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_idr76sms.Alert>,
           _is.getType<_i4e23qzy.HazardEvent>,
           _is.getType<_idb2v5zv.NearbyHazardsCache>,
           _is.getType<_it64ixt2.Idea>,
+          _is.getType<_imbfo1ol.Subscription>,
+          _is.getType<_idr76sms.Alert?>,
           _is.getType<_i4e23qzy.HazardEvent?>,
           _is.getType<_idb2v5zv.NearbyHazardsCache?>,
           _is.getType<_it64ixt2.Idea?>,
+          _is.getType<_imbfo1ol.Subscription?>,
           _is.getType<List<_i4e23qzy.HazardEvent>>,
+          _is.getType<List<_iazafb8z.Alert>>,
           _is.getType<List<_i2qbhdlv.HazardEvent>>,
           _is.getType<List<_iuxbenx8.Idea>>,
         ],
-        modules: const [_isp.Protocol.new],
+        modules: const [
+          _iais.Protocol.new,
+          _iacs.Protocol.new,
+          _isp.Protocol.new,
+        ],
         classNames: const [
+          'Alert',
           'HazardEvent',
           'NearbyHazardsCache',
           'Idea',
+          'Subscription',
         ],
       );
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
     ..._ownTableDefinitions,
+    ..._iais.Protocol().getOwnTableDefinitions(),
+    ..._iacs.Protocol().getOwnTableDefinitions(),
     ..._isp.Protocol.targetTableDefinitions,
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'alert',
+      dartName: 'Alert',
+      schema: 'public',
+      module: 'hello_serverpod',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hazardEventId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'subscriptionId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'message',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'distanceKm',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'magnitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isRead',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'alert_fk_0',
+          columns: ['hazardEventId'],
+          referenceTable: 'hazard_event',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'alert_fk_1',
+          columns: ['subscriptionId'],
+          referenceTable: 'subscription',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'alert_user_created_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'createdAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'alert_unique_event_sub_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'hazardEventId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'subscriptionId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'hazard_event',
       dartName: 'HazardEvent',
@@ -215,6 +368,95 @@ class Protocol extends _is.DatabaseSerializationManager
       indexes: [],
       managed: true,
     ),
+    _isp.TableDefinition(
+      name: 'subscription',
+      dartName: 'Subscription',
+      schema: 'public',
+      module: 'hello_serverpod',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'latitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'longitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'radiusKm',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '100.0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'minMagnitude',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+          columnDefault: '2.5',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isActive',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'subscription_fk_0',
+          columns: ['authUserId'],
+          referenceTable: 'serverpod_auth_core_user',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'subscription_auth_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
   ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -241,6 +483,9 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _idr76sms.Alert) {
+      return _idr76sms.Alert.fromJson(data) as T;
+    }
     if (t == _i4e23qzy.HazardEvent) {
       return _i4e23qzy.HazardEvent.fromJson(data) as T;
     }
@@ -249,6 +494,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
+    }
+    if (t == _imbfo1ol.Subscription) {
+      return _imbfo1ol.Subscription.fromJson(data) as T;
+    }
+    if (t == _is.getType<_idr76sms.Alert?>()) {
+      return (data != null ? _idr76sms.Alert.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i4e23qzy.HazardEvent?>()) {
       return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
@@ -260,10 +511,17 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_imbfo1ol.Subscription?>()) {
+      return (data != null ? _imbfo1ol.Subscription.fromJson(data) : null) as T;
+    }
     if (t == List<_i4e23qzy.HazardEvent>) {
       return (data as List)
               .map((e) => deserialize<_i4e23qzy.HazardEvent>(e))
               .toList()
+          as T;
+    }
+    if (t == List<_iazafb8z.Alert>) {
+      return (data as List).map((e) => deserialize<_iazafb8z.Alert>(e)).toList()
           as T;
     }
     if (t == List<_i2qbhdlv.HazardEvent>) {
@@ -291,9 +549,11 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _idr76sms.Alert => 'Alert',
       _i4e23qzy.HazardEvent => 'HazardEvent',
       _idb2v5zv.NearbyHazardsCache => 'NearbyHazardsCache',
       _it64ixt2.Idea => 'Idea',
+      _imbfo1ol.Subscription => 'Subscription',
       _ => null,
     };
   }
@@ -311,12 +571,28 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _idr76sms.Alert():
+        return 'Alert';
       case _i4e23qzy.HazardEvent():
         return 'HazardEvent';
       case _idb2v5zv.NearbyHazardsCache():
         return 'NearbyHazardsCache';
       case _it64ixt2.Idea():
         return 'Idea';
+      case _imbfo1ol.Subscription():
+        return 'Subscription';
+    }
+    className = _iais.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_idp.$className';
+    }
+    className = _iacs.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_core.$className';
     }
     className = _isp.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -331,6 +607,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'Alert') {
+      return deserialize<_idr76sms.Alert>(data['data']);
+    }
     if (dataClassName == 'HazardEvent') {
       return deserialize<_i4e23qzy.HazardEvent>(data['data']);
     }
@@ -339,6 +618,21 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);
+    }
+    if (dataClassName == 'Subscription') {
+      return deserialize<_imbfo1ol.Subscription>(data['data']);
+    }
+    if (dataClassName.startsWith('serverpod_auth_idp.')) {
+      return _iais.Protocol().deserializeByClassName({
+        ...data,
+        'className': dataClassName.substring(19),
+      });
+    }
+    if (dataClassName.startsWith('serverpod_auth_core.')) {
+      return _iacs.Protocol().deserializeByClassName({
+        ...data,
+        'className': dataClassName.substring(20),
+      });
     }
     if (dataClassName.startsWith('serverpod.')) {
       return _isp.Protocol().deserializeByClassName({
@@ -349,8 +643,25 @@ class Protocol extends _is.DatabaseSerializationManager
     return super.deserializeByClassName(data);
   }
 
+  void _registerHostProtocols() {
+    _iais.Protocol().registerHostProtocol('hello_serverpod', this);
+    _iacs.Protocol().registerHostProtocol('hello_serverpod', this);
+  }
+
   @override
   _is.Table? getTableForType(Type t) {
+    {
+      var table = _iais.Protocol().getTableForType(t);
+      if (table != null) {
+        return table;
+      }
+    }
+    {
+      var table = _iacs.Protocol().getTableForType(t);
+      if (table != null) {
+        return table;
+      }
+    }
     {
       var table = _isp.Protocol().getTableForType(t);
       if (table != null) {
@@ -358,10 +669,14 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _idr76sms.Alert:
+        return _idr76sms.Alert.t;
       case _i4e23qzy.HazardEvent:
         return _i4e23qzy.HazardEvent.t;
       case _it64ixt2.Idea:
         return _it64ixt2.Idea.t;
+      case _imbfo1ol.Subscription:
+        return _imbfo1ol.Subscription.t;
     }
     return null;
   }
@@ -386,7 +701,10 @@ class Protocol extends _is.DatabaseSerializationManager
       return null;
     }
     try {
-      return _isp.Protocol().mapRecordToJson(record);
+      return _iais.Protocol().mapRecordToJson(record);
+    } catch (_) {}
+    try {
+      return _iacs.Protocol().mapRecordToJson(record);
     } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }

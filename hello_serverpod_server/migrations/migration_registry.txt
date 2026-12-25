@@ -6,3 +6,4 @@
 
 20261219112425389
 20261225090850987-add-hazard-event
+20261225110931835-add-auth-subscriptions-alerts

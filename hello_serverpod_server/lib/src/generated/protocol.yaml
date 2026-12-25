@@ -1,6 +1,33 @@
+admin:
+  - simulateEarthquake:
+alert:
+  - myAlerts:
+  - markAsRead:
+  - watchAlerts:
+emailIdp:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+userProfile:
+  - removeUserImage:
+  - setUserImage:
+  - changeUserName:
+  - changeFullName:
+  - get:
 hazard:
   - getNearbyEvents:
 idea:
   - create:
   - list:
   - random:
+subscription:
+  - subscribe:
+  - unsubscribe:
+  - mySubscription:

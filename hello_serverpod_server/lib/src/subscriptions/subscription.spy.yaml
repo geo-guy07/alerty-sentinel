@@ -1,0 +1,14 @@
+class: Subscription
+table: subscription
+fields:
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  latitude: double
+  longitude: double
+  radiusKm: double, default=100.0
+  minMagnitude: double, default=2.5
+  isActive: bool, default=true
+  updatedAt: DateTime, default=now
+indexes:
+  subscription_auth_user_idx:
+    fields: authUserId
+    unique: true

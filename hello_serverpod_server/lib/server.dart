@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:serverpod_auth_idp_server/core.dart';
+import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
+import 'src/auth/auth_bootstrap.dart';
 import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart';
 import 'src/hazards/hazard_ingest_future_call.dart';
@@ -15,6 +18,16 @@ void run(List<String> args) async {
   // Initialize Serverpod. The generated Serverpod class is already connected
   // with your project's generated code.
   final pod = Serverpod(args);
+
+  // Configure JWT + Email authentication via Serverpod Auth IDP.
+  pod.initializeAuthServices(
+    tokenManagerBuilders: [
+      JwtConfigFromPasswords(),
+    ],
+    identityProviderBuilders: [
+      ServerpodCloudEmailIdpConfig(appDisplayName: 'Alerty'),
+    ],
+  );
 
   // Protect public hazard endpoints from abusive bursts.
   pod.server.addMiddleware(RateLimitMiddleware().call);
@@ -87,9 +100,13 @@ void run(List<String> args) async {
   // Start the server.
   await pod.start();
 
-  // Schedule recurring USGS ingestion on server startup (skips maintenance/test).
+  // Seed demo user + admin accounts and schedule USGS ingestion (skips maintenance/test).
   if (pod.runMode != ServerpodRunMode.test &&
       pod.config.role.name != 'maintenance') {
+    await pod.withSession((session) async {
+      await AuthBootstrap.seedDemoAccounts(session);
+    });
+
     if (pod.config.futureCall.enabled &&
         pod.config.futureCallExecutionEnabled) {
       stdout.writeln(

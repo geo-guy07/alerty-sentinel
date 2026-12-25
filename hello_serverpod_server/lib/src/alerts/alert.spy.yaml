@@ -1,0 +1,18 @@
+class: Alert
+table: alert
+fields:
+  hazardEvent: HazardEvent?, relation(onDelete=Cascade)
+  subscription: Subscription?, relation(onDelete=Cascade)
+  authUserId: UuidValue
+  title: String
+  message: String
+  distanceKm: double
+  magnitude: double
+  isRead: bool, default=false
+  createdAt: DateTime, default=now
+indexes:
+  alert_user_created_idx:
+    fields: authUserId, createdAt
+  alert_unique_event_sub_idx:
+    fields: hazardEventId, subscriptionId
+    unique: true

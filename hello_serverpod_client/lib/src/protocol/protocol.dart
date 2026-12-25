@@ -11,15 +11,25 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_client/src/protocol/alerts/alert.dart'
+    as _i9ni29zb;
 import 'package:hello_serverpod_client/src/protocol/hazards/hazard_event.dart'
     as _irj3dqbj;
 import 'package:hello_serverpod_client/src/protocol/ideas/idea.dart'
     as _iygbz4re;
+import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
+    as _iacc;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'alerts/alert.dart' as _idr76sms;
 import 'hazards/hazard_event.dart' as _i4e23qzy;
 import 'ideas/idea.dart' as _it64ixt2;
+import 'subscriptions/subscription.dart' as _imbfo1ol;
+export 'alerts/alert.dart';
 export 'hazards/hazard_event.dart';
 export 'ideas/idea.dart';
+export 'subscriptions/subscription.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -28,24 +38,34 @@ class Protocol extends _isc.SerializationManager
 
   factory Protocol() => _instance;
 
-  static final Protocol _instance = Protocol._();
+  static final Protocol _instance = Protocol._().._registerHostProtocols();
 
   @override
   _isc.ProtocolDeserialization get deserializationMetadata =>
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_idr76sms.Alert>,
           _isc.getType<_i4e23qzy.HazardEvent>,
           _isc.getType<_it64ixt2.Idea>,
+          _isc.getType<_imbfo1ol.Subscription>,
+          _isc.getType<_idr76sms.Alert?>,
           _isc.getType<_i4e23qzy.HazardEvent?>,
           _isc.getType<_it64ixt2.Idea?>,
+          _isc.getType<_imbfo1ol.Subscription?>,
+          _isc.getType<List<_i9ni29zb.Alert>>,
           _isc.getType<List<_irj3dqbj.HazardEvent>>,
           _isc.getType<List<_iygbz4re.Idea>>,
         ],
-        modules: const [],
+        modules: const [
+          _iaic.Protocol.new,
+          _iacc.Protocol.new,
+        ],
         classNames: const [
+          'Alert',
           'HazardEvent',
           'Idea',
+          'Subscription',
         ],
       );
 
@@ -73,17 +93,33 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _idr76sms.Alert) {
+      return _idr76sms.Alert.fromJson(data) as T;
+    }
     if (t == _i4e23qzy.HazardEvent) {
       return _i4e23qzy.HazardEvent.fromJson(data) as T;
     }
     if (t == _it64ixt2.Idea) {
       return _it64ixt2.Idea.fromJson(data) as T;
     }
+    if (t == _imbfo1ol.Subscription) {
+      return _imbfo1ol.Subscription.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_idr76sms.Alert?>()) {
+      return (data != null ? _idr76sms.Alert.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_i4e23qzy.HazardEvent?>()) {
       return (data != null ? _i4e23qzy.HazardEvent.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_it64ixt2.Idea?>()) {
       return (data != null ? _it64ixt2.Idea.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_imbfo1ol.Subscription?>()) {
+      return (data != null ? _imbfo1ol.Subscription.fromJson(data) : null) as T;
+    }
+    if (t == List<_i9ni29zb.Alert>) {
+      return (data as List).map((e) => deserialize<_i9ni29zb.Alert>(e)).toList()
+          as T;
     }
     if (t == List<_irj3dqbj.HazardEvent>) {
       return (data as List)
@@ -95,13 +131,25 @@ class Protocol extends _isc.SerializationManager
       return (data as List).map((e) => deserialize<_iygbz4re.Idea>(e)).toList()
           as T;
     }
+    final modules = deserializationMetadata.modulesForDeserialization(
+      t,
+      className: rawDataClassName,
+    );
+    for (final module in modules) {
+      try {
+        return module.deserialize<T>(data, t);
+      } on _isc.DeserializationTypeNotFoundException catch (_) {}
+    }
+
     return super.deserialize<T>(data, t);
   }
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _idr76sms.Alert => 'Alert',
       _i4e23qzy.HazardEvent => 'HazardEvent',
       _it64ixt2.Idea => 'Idea',
+      _imbfo1ol.Subscription => 'Subscription',
       _ => null,
     };
   }
@@ -119,10 +167,26 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _idr76sms.Alert():
+        return 'Alert';
       case _i4e23qzy.HazardEvent():
         return 'HazardEvent';
       case _it64ixt2.Idea():
         return 'Idea';
+      case _imbfo1ol.Subscription():
+        return 'Subscription';
+    }
+    className = _iaic.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_idp.$className';
+    }
+    className = _iacc.Protocol().getClassNameForObject(data);
+    if (className != null) {
+      return className.contains('.')
+          ? className
+          : 'serverpod_auth_core.$className';
     }
     return null;
   }
@@ -133,13 +197,36 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'Alert') {
+      return deserialize<_idr76sms.Alert>(data['data']);
+    }
     if (dataClassName == 'HazardEvent') {
       return deserialize<_i4e23qzy.HazardEvent>(data['data']);
     }
     if (dataClassName == 'Idea') {
       return deserialize<_it64ixt2.Idea>(data['data']);
     }
+    if (dataClassName == 'Subscription') {
+      return deserialize<_imbfo1ol.Subscription>(data['data']);
+    }
+    if (dataClassName.startsWith('serverpod_auth_idp.')) {
+      return _iaic.Protocol().deserializeByClassName({
+        ...data,
+        'className': dataClassName.substring(19),
+      });
+    }
+    if (dataClassName.startsWith('serverpod_auth_core.')) {
+      return _iacc.Protocol().deserializeByClassName({
+        ...data,
+        'className': dataClassName.substring(20),
+      });
+    }
     return super.deserializeByClassName(data);
+  }
+
+  void _registerHostProtocols() {
+    _iaic.Protocol().registerHostProtocol('hello_serverpod', this);
+    _iacc.Protocol().registerHostProtocol('hello_serverpod', this);
   }
 
   @override
@@ -154,6 +241,12 @@ class Protocol extends _isc.SerializationManager
     if (record == null) {
       return null;
     }
+    try {
+      return _iaic.Protocol().mapRecordToJson(record);
+    } catch (_) {}
+    try {
+      return _iacc.Protocol().mapRecordToJson(record);
+    } catch (_) {}
     throw Exception('Unsupported record type ${record.runtimeType}');
   }
 }

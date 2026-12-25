@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../alerts/alert_pipeline_service.dart';
 import '../generated/protocol.dart';
 import 'usgs_service.dart';
 
@@ -59,13 +60,20 @@ class HazardIngestService {
         : await HazardEvent.db.insert(session, toInsert);
 
     final skipped = fetched.length - inserted.length;
+    var alertsCreated = 0;
     if (inserted.isNotEmpty) {
       await session.caches.local.invalidateGroup(nearbyCacheGroup);
+      final alerts = await AlertPipelineService().dispatchForEvents(
+        session,
+        inserted,
+      );
+      alertsCreated = alerts.length;
     }
 
     final message =
         'USGS ingestion complete: '
-        'fetched=${fetched.length}, inserted=${inserted.length}, skipped=$skipped';
+        'fetched=${fetched.length}, inserted=${inserted.length}, '
+        'skipped=$skipped, alertsCreated=$alertsCreated';
     session.log(message);
     stdout.writeln('[Alerty] $message');
 
