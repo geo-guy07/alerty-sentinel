@@ -26,6 +26,11 @@ Global earthquake and weather dashboards show raw, unpersonalized feeds without 
 
 ## Architecture
 
+![Alerty Architecture](docs/architecture.png)
+
+<details>
+<summary>Mermaid diagram source (for GitHub / Mermaid-enabled viewers)</summary>
+
 ```mermaid
 flowchart LR
     USGS["USGS GeoJSON Feed"] -->|10m FutureCall / Fallback Timer| Ingest["HazardIngestService"]
@@ -44,6 +49,8 @@ flowchart LR
     Flutter <-->|WebSocket Stream| AlertEP
     Flutter -->|Admin RPC| AdminEP
 ```
+
+</details>
 
 ---
 
