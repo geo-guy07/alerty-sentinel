@@ -490,9 +490,18 @@ class _HazardMapCard extends StatelessWidget {
             ),
             children: [
               TileLayer(
+                key: ValueKey('base-${style.name}'),
                 urlTemplate: style.urlTemplate,
                 userAgentPackageName: 'app.alerty.sentinel',
+                maxNativeZoom: style == MapTileStyle.localOsm ? 19 : 16,
               ),
+              if (style.overlayUrlTemplate != null)
+                TileLayer(
+                  key: ValueKey('overlay-${style.name}'),
+                  urlTemplate: style.overlayUrlTemplate!,
+                  userAgentPackageName: 'app.alerty.sentinel',
+                  maxNativeZoom: 16,
+                ),
               CircleLayer(
                 circles: [
                   CircleMarker(

@@ -7,7 +7,7 @@ import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../client.dart';
 
-/// Map tile / label language options (CartoDB English global labels or OSM local).
+/// Map tile / label language options (Esri English global labels or OSM local).
 enum MapTileStyle {
   darkEnglish('Dark (EN)', 'English labels • Dark telemetry'),
   lightEnglish('Light (EN)', 'English labels • Daylight'),
@@ -19,10 +19,19 @@ enum MapTileStyle {
 
   String get urlTemplate => switch (this) {
     MapTileStyle.darkEnglish =>
-      'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     MapTileStyle.lightEnglish =>
-      'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     MapTileStyle.localOsm => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  };
+
+  /// Optional transparent label overlay layer (used for English canvas maps).
+  String? get overlayUrlTemplate => switch (this) {
+    MapTileStyle.darkEnglish =>
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    MapTileStyle.lightEnglish =>
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    MapTileStyle.localOsm => null,
   };
 }
 
